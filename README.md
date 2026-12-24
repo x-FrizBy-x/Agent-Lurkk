@@ -19,7 +19,7 @@ A lightweight AI assistant prototype for managing Google Calendar events and ans
 - Python 3.10+
 - A working Google Calendar API setup with `credentials.json` and `token.json`
 - Ollama installed and running locally
-- The model `llama3` available in Ollama
+- The model `qwen-8k` available in Ollama
 
 ## Run the app
 
@@ -86,7 +86,7 @@ Then restart the backend/frontend.
 Make sure Ollama is installed and the model is available:
 
 ```powershell
-ollama run llama3
+ollama run qwen-8k --think=false
 ```
 
 ### Google Calendar login errors

@@ -4,7 +4,7 @@ import backend
 
 
 def test_extract_event_json_handles_wrapped_json(monkeypatch):
-    monkeypatch.setattr(backend, "call_llama3", lambda prompt: "Sure!\n{\"title\":\"Dinner with Sara\", \"datetime_text\":\"tomorrow at 8 pm\", \"duration_minutes\": 90}\nThanks!")
+    monkeypatch.setattr(backend, "call_llm", lambda prompt: "Sure!\n{\"title\":\"Dinner with Sara\", \"datetime_text\":\"tomorrow at 8 pm\", \"duration_minutes\": 90}\nThanks!")
 
     result = backend.extract_event_json("Schedule dinner with Sara tomorrow at 8 pm for 1.5 hours")
 

@@ -88,15 +88,18 @@ def detect_calendar_intent(user_message: str) -> Optional[str]:
 
 
 # ---------------------------------------------------------
-# LLaMA‑3.1 via Ollama
+# LLM via Ollama
 # ---------------------------------------------------------
 
-def call_llama3(prompt: str) -> str:
-    logger.info(f"LLaMA prompt: {prompt}")
+OLLAMA_MODEL = "qwen-8k"
+OLLAMA_RUN_FLAGS = ["--think=false"]
+
+def call_llm(prompt: str) -> str:
+    logger.info(f"LLM prompt: {prompt}")
 
     try:
         result = subprocess.run(
-            ["ollama", "run", "llama3.1"],
+            ["ollama", "run", OLLAMA_MODEL, *OLLAMA_RUN_FLAGS],
             input=prompt,
             capture_output=True,
             text=True,
@@ -112,7 +115,7 @@ def call_llama3(prompt: str) -> str:
     # Remove terminal control characters
     output = clean_ansi(output)
 
-    logger.info(f"LLaMA response: {output}")
+    logger.info(f"LLM response: {output}")
 
     return output
 
@@ -180,7 +183,7 @@ def extract_event_json(user_message: str) -> Optional[dict]:
     {user_message}
     """
 
-    raw = call_llama3(prompt)
+    raw = call_llm(prompt)
     logger.info(f"Raw JSON from LLM: {raw}")
 
     try:
@@ -188,7 +191,7 @@ def extract_event_json(user_message: str) -> Optional[dict]:
         end = raw.rfind("}") + 1
 
         if start == -1 or end == 0:
-            logger.error("No JSON found in LLaMA response")
+            logger.error("No JSON found in LLM response")
             return None
 
         json_text = raw[start:end]
@@ -281,13 +284,13 @@ User request:
 {user_message}
 """
 
-    raw = call_llama3(prompt)
+    raw = call_llm(prompt)
 
-    logger.info(f"LLaMA response: {raw}")
+    logger.info(f"LLM response: {raw}")
 
     event_name = raw.strip()
 
-    # Remove LLaMA extra text
+    # Remove LLM extra text
     event_name = event_name.replace("The event name is:", "")
     event_name = event_name.replace('"', "")
     event_name = event_name.strip()
@@ -331,7 +334,7 @@ def extract_move_details(user_message):
     {user_message}
     """
 
-    raw = call_llama3(prompt)
+    raw = call_llm(prompt)
 
     logger.info(f"Move extraction: {raw}")
 
@@ -490,7 +493,7 @@ def chat(req: ChatRequest):
     relevant_docs = get_relevant_memory(user_message)
     memory_context = format_memory_context(relevant_docs)
 
-    # 3. Build llama3.1 prompt
+    # 3. Build LLM prompt
     prompt = (
         "You are AgentLurkk, an AI assistant.\n"
         "Use memory context if helpful.\n\n"
@@ -499,9 +502,9 @@ def chat(req: ChatRequest):
         "Assistant:"
     )
 
-    # 4. Call llama3.1
+    # 4. Call LLM
     try:
-        llm_answer = call_llama3(prompt)
+        llm_answer = call_llm(prompt)
     except RuntimeError as exc:
         return ChatResponse(response=str(exc), memory_used=relevant_docs)
 
